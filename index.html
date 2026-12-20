@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyShop — Online Shopping</title>
+  <style>
+    :root { --primary: #9f2089; --bg: #f4f4f6; --surface: #fff; --text: #1f2937; --muted: #6b7280; --border: #e5e7eb; --green: #038d63; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 72px; }
+    .hidden { display: none !important; }
+
+    header { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid var(--border); padding: 10px 14px; }
+    .header-top { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand { font-size: 22px; font-weight: 900; color: var(--primary); cursor: pointer; }
+    .btn { border: none; border-radius: 8px; padding: 10px 16px; font-weight: 700; cursor: pointer; font-size: 14px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .search-wrap { max-width: 1200px; margin: 10px auto 0; }
+    .search-wrap input { width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 14px; outline: none; }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 12px; }
+    .card { background: #fff; border-radius: 12px; padding: 18px; border: 1px solid var(--border); margin-bottom: 12px; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; }
+    @media (min-width: 768px) { .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; } }
+    .p-card { background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); cursor: pointer; }
+    .p-img { width: 100%; height: 170px; object-fit: cover; background: #fdf2f8; display: block; }
+    .p-body { padding: 10px; }
+    .p-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-price { font-size: 18px; font-weight: 800; color: #111827; }
+    .p-mrp { font-size: 12px; color: var(--muted); text-decoration: line-through; margin-left: 6px; }
+
+    .fullscreen-view { position: fixed; inset: 0; background: #fff; z-index: 200; overflow-y: auto; display: flex; flex-direction: column; }
+    .fs-header { position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; gap: 12px; z-index: 10; }
+    .fs-back { background: #f3f4f6; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .fs-body { max-width: 800px; width: 100%; margin: 0 auto; padding: 16px; flex: 1; }
+    .fs-img { width: 100%; max-height: 420px; object-fit: contain; background: #f9fafb; border-radius: 12px; margin-bottom: 16px; }
+    .size-pill { padding: 8px 16px; border: 1.5px solid #d1d5db; border-radius: 999px; background: #fff; font-weight: 700; cursor: pointer; margin-right: 6px; }
+    .size-pill.active { border-color: var(--primary); background: #fdf2f8; color: var(--primary); }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    input, textarea, select { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #d1d5db; font-size: 14px; outline: none; }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 60; background: #fff; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0; }
+    .b-nav { background: none; border: none; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+    .b-nav.active { color: var(--primary); font-weight: 800; }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 300; display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .modal-card { background: #fff; border-radius: 16px; width: 100%; max-width: 400px; padding: 22px; position: relative; }
+    .otp-boxes { display: flex; justify-content: space-between; gap: 6px; margin: 14px 0; }
+    .otp-boxes input { width: 45px; height: 50px; text-align: center; font-size: 20px; font-weight: 800; color: var(--primary); }
+    .order-row { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; display: flex; gap: 12px; align-items: center; cursor: pointer; background: #fff; }
+    .order-row img { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; border: 1px solid #e5e7eb; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <div class="brand" onclick="showTab('home')">🛍️ MyShop</div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="btn btn-outline" style="padding:7px 12px;" onclick="showTab('cart')">🛒 (<span id="cart-count">0</span>)</button>
+        <button class="btn btn-primary" style="padding:7px 14px;" id="top-auth-btn" onclick="openLogin()">Login</button>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <input type="text" id="search-input" placeholder="પ્રોડક્ટ શોધો..." oninput="showTab('home'); renderProducts();" />
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="view-home"><div class="grid" id="product-grid"></div></div>
+
+    <div id="view-cart" class="hidden">
+      <div class="card">
+        <h2 style="margin-bottom:12px;">🛒 Shopping Cart</h2>
+        <div id="cart-list"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px;">
+          <h3>Total: ₹<span id="cart-total">0</span></h3>
+          <button class="btn btn-primary" onclick="handleCheckout()">Place Order (COD)</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="view-orders" class="hidden">
+      <div class="card">
+        <h2 style="margin-bottom:12px;">📦 મારા ઓર્ડર્સ (પૂરી વિગત જોવા ક્લિક કરો)</h2>
+        <div id="orders-list"></div>
+      </div>
+    </div>
+
+    <div id="view-profile" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <h2>👤 Account & Delivery Address</h2>
+          <button class="btn btn-danger hidden" id="logout-btn" onclick="logout()">Logout</button>
+        </div>
+        <p id="acct-email" style="color:var(--muted); font-size:13px; margin-bottom:14px;">Not logged in</p>
+        <div id="guest-box" class="hidden" style="text-align:center; padding:20px;">
+          <button class="btn btn-primary" onclick="openLogin()">Email OTP થી લોગીન કરો</button>
+        </div>
+        <form id="profile-form" class="hidden" onsubmit="saveProfile(event)">
+          <div class="form-grid">
+            <div class="full"><label>Full Name *</label><input type="text" id="p-name" required /></div>
+            <div><label>Phone Number *</label><input type="tel" id="p-phone" maxlength="10" required /></div>
+            <div><label>Date of Birth *</label><input type="date" id="p-dob" required /></div>
+            <div class="full"><label>Home Address *</label><textarea id="p-address" rows="3" required></textarea></div>
+            <div><label>City *</label><input type="text" id="p-city" required /></div>
+            <div><label>State *</label><input type="text" id="p-state" value="Gujarat" required /></div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:14px;">Save Address</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN PRODUCT VIEW -->
+  <div id="fs-product" class="fullscreen-view hidden">
+    <div class="fs-header">
+      <button class="fs-back" onclick="closeFs('fs-product')">⬅ Back</button>
+      <strong id="fs-p-header">Product Details</strong>
+    </div>
+    <div class="fs-body">
+      <img id="fs-p-img" class="fs-img" src="" />
+      <div style="color:var(--primary); font-weight:700; font-size:13px;" id="fs-p-cat"></div>
+      <h1 style="font-size:22px; margin:6px 0;" id="fs-p-name"></h1>
+      <div style="margin-bottom:14px;">
+        <span style="font-size:26px; font-weight:900;" id="fs-p-price"></span>
+        <span class="p-mrp" style="font-size:15px;" id="fs-p-mrp"></span>
+      </div>
+      <div style="margin-bottom:14px;">
+        <div style="font-weight:700; font-size:14px; margin-bottom:6px;">Select Size:</div>
+        <div id="fs-p-sizes"></div>
+      </div>
+      <p id="fs-p-desc" style="color:var(--muted); line-height:1.6; margin-bottom:20px;"></p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button class="btn btn-outline" onclick="addFromFs(false)">🛒 Add to Cart</button>
+        <button class="btn btn-primary" onclick="addFromFs(true)">⚡ Buy Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN ORDER DETAIL VIEW -->
+  <div id="fs-order" class="fullscreen-view hidden">
+    <div class="fs-header">
+      <button class="fs-back" onclick="closeFs('fs-order')">⬅ Back</button>
+      <strong id="fs-o-id">Order Details</strong>
+    </div>
+    <div class="fs-body" id="fs-o-content"></div>
+  </div>
+
+  <!-- LOGIN POPUP -->
+  <div id="login-modal" class="modal-bg hidden">
+    <div class="modal-card">
+      <button onclick="closeLogin()" style="position:absolute; top:12px; right:12px; border:none; background:#f3f4f6; padding:6px 10px; border-radius:8px; cursor:pointer; font-weight:700;">✖</button>
+      <h2 style="color:var(--primary); margin-bottom:6px;">Login / Sign Up</h2>
+      <div id="step-email">
+        <label>Email Address</label>
+        <input type="email" id="auth-email" placeholder="example@gmail.com" style="margin-bottom:12px;" />
+        <button class="btn btn-primary" style="width:100%;" onclick="sendOtp()">Send OTP</button>
+      </div>
+      <div id="step-otp" class="hidden">
+        <p style="font-size:13px; color:var(--muted);">OTP sent to <strong id="show-email"></strong></p>
+        <div class="otp-boxes" id="otp-boxes">
+          <input type="text" maxlength="1" /><input type="text" maxlength="1" /><input type="text" maxlength="1" />
+          <input type="text" maxlength="1" /><input type="text" maxlength="1" /><input type="text" maxlength="1" />
+        </div>
+        <button class="btn btn-primary" style="width:100%;" onclick="verifyOtp()">Verify & Continue</button>
+      </div>
+      <p id="auth-msg" style="margin-top:10px; font-size:13px; font-weight:700; text-align:center;"></p>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="b-nav active" id="bn-home" onclick="showTab('home')">🏠<span>Home</span></button>
+    <button class="b-nav" id="bn-cart" onclick="showTab('cart')">🛒<span>Cart</span></button>
+    <button class="b-nav" id="bn-orders" onclick="showTab('orders')">📦<span>Orders</span></button>
+    <button class="b-nav" id="bn-profile" onclick="showTab('profile')">👤<span>Account</span></button>
+  </nav>
+
+  <script>
+    // સ્માર્ટ કોડ: Desktop (file:///) અને CMD (http://localhost:3000) બંનેમાં ચાલશે
+    const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:3000' : '';
+
+    let PRODUCTS = [];
+    let currentEmail = localStorage.getItem('msc_email') || '';
+    let userProfile = null;
+    let cart = JSON.parse(localStorage.getItem('msc_cart') || '[]');
+    let orders = [];
+    let selectedProduct = null;
+    let selectedSize = '';
+    let pendingOrder = false;
+
+    const otpInputs = Array.from(document.querySelectorAll('#otp-boxes input'));
+    otpInputs.forEach((inp, i) => {
+      inp.addEventListener('input', () => {
+        inp.value = inp.value.replace(/\D/g, '').slice(0, 1);
+        if (inp.value && i < 5) otpInputs[i + 1].focus();
+      });
+    });
+
+    async function loadProducts() {
+      try {
+        const res = await fetch(API_BASE + '/api/products');
+        const data = await res.json();
+        PRODUCTS = data.products || [];
+        renderProducts();
+      } catch {
+        document.getElementById('product-grid').innerHTML = '<div class="card" style="grid-column:1/-1; text-align:center; color:#dc2626;">સર્વર બંધ છે! CMD માં <b>node server.js</b> ચાલુ કરો.</div>';
+      }
+    }
+
+    function renderProducts() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const list = PRODUCTS.filter(p => p.name.toLowerCase().includes(q) || (p.cat || '').toLowerCase().includes(q));
+      const grid = document.getElementById('product-grid');
+      if (!list.length) {
+        grid.innerHTML = '<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">અત્યારે કોઈ પ્રોડક્ટ અપલોડ કરેલી નથી. Seller Panel (/seller) માંથી નવી પ્રોડક્ટ અપલોડ કરો.</div>';
+        return;
+      }
+      grid.innerHTML = list.map(p => `
+        <div class="p-card" onclick="openFsProduct(${p.id})">
+          <img class="p-img" src="${p.image || ''}" alt="${p.name}" />
+          <div class="p-body">
+            <div class="p-title">${p.name}</div>
+            <div><span class="p-price">₹${p.price}</span><span class="p-mrp">₹${p.mrp}</span></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openFsProduct(id) {
+      selectedProduct = PRODUCTS.find(p => p.id === id);
+      if (!selectedProduct) return;
+      selectedSize = (selectedProduct.sizes && selectedProduct.sizes[0]) || 'Free Size';
+      document.getElementById('fs-p-img').src = selectedProduct.image || '';
+      document.getElementById('fs-p-cat').textContent = selectedProduct.cat || '';
+      document.getElementById('fs-p-name').textContent = selectedProduct.name;
+      document.getElementById('fs-p-price').textContent = '₹' + selectedProduct.price;
+      document.getElementById('fs-p-mrp').textContent = '₹' + selectedProduct.mrp;
+      document.getElementById('fs-p-desc').textContent = selectedProduct.desc || '';
+      renderFsSizes();
+      document.getElementById('fs-product').classList.remove('hidden');
+    }
+
+    function renderFsSizes() {
+      const sizes = selectedProduct.sizes && selectedProduct.sizes.length ? selectedProduct.sizes : ['Free Size'];
+      document.getElementById('fs-p-sizes').innerHTML = sizes.map(s =>
+        `<button class="size-pill ${selectedSize === s ? 'active' : ''}" onclick="selectedSize='${s}'; renderFsSizes();">${s}</button>`
+      ).join('');
+    }
+
+    function closeFs(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function addFromFs(buyNow) {
+      const existing = cart.find(i => i.id === selectedProduct.id && i.size === selectedSize);
+      if (existing) existing.qty += 1;
+      else cart.push({ id: selectedProduct.id, size: selectedSize, qty: 1 });
+      saveCart();
+      closeFs('fs-product');
+      if (buyNow) showTab('cart');
+      else alert('Cart માં ઉમેરાઈ ગયું!');
+    }
+
+    function saveCart() {
+      localStorage.setItem('msc_cart', JSON.stringify(cart));
+      document.getElementById('cart-count').textContent = cart.reduce((s, i) => s + i.qty, 0);
+    }
+
+    function renderCart() {
+      const box = document.getElementById('cart-list');
+      if (!cart.length) {
+        box.innerHTML = '<p style="color:var(--muted);">Cart ખાલી છે.</p>';
+        document.getElementById('cart-total').textContent = '0';
+        return;
+      }
+      let total = 0;
+      box.innerHTML = cart.map((c, idx) => {
+        const p = PRODUCTS.find(x => x.id === c.id);
+        if (!p) return '';
+        total += p.price * c.qty;
+        return `
+          <div class="order-row" style="cursor:default;">
+            <img src="${p.image || ''}" />
+            <div style="flex:1;">
+              <strong>${p.name}</strong><br>
+              <small>Size: ${c.size} | ₹${p.price} × ${c.qty}</small>
+            </div>
+            <button class="btn btn-danger" style="padding:6px 10px;" onclick="cart.splice(${idx},1); saveCart(); renderCart();">Remove</button>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('cart-total').textContent = total;
+    }
+
+    function showTab(tab) {
+      ['home', 'cart', 'orders', 'profile'].forEach(t => {
+        document.getElementById('view-' + t).classList.add('hidden');
+        document.getElementById('bn-' + t).classList.remove('active');
+      });
+      document.getElementById('view-' + tab).classList.remove('hidden');
+      document.getElementById('bn-' + tab).classList.add('active');
+      if (tab === 'home') loadProducts();
+      if (tab === 'cart') renderCart();
+      if (tab === 'orders') syncUserData().then(renderOrders);
+      if (tab === 'profile') renderProfile();
+    }
+
+    function openLogin() {
+      document.getElementById('step-email').classList.remove('hidden');
+      document.getElementById('step-otp').classList.add('hidden');
+      document.getElementById('auth-msg').textContent = '';
+      document.getElementById('login-modal').classList.remove('hidden');
+    }
+    function closeLogin() { document.getElementById('login-modal').classList.add('hidden'); }
+
+    async function sendOtp() {
+      const email = document.getElementById('auth-email').value.trim().toLowerCase();
+      if (!email) return;
+      document.getElementById('auth-msg').textContent = 'OTP મોકલી રહ્યા છીએ...';
+      try {
+        const res = await fetch(API_BASE + '/api/send-otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+        const data = await res.json();
+        document.getElementById('auth-msg').textContent = data.message;
+        if (data.success) {
+          currentEmail = email;
+          document.getElementById('show-email').textContent = email;
+          document.getElementById('step-email').classList.add('hidden');
+          document.getElementById('step-otp').classList.remove('hidden');
+        }
+      } catch {
+        document.getElementById('auth-msg').textContent = 'સર્વર ચાલુ નથી! CMD માં node server.js ચલાવો.';
+      }
+    }
+
+    async function verifyOtp() {
+      const otp = otpInputs.map(i => i.value).join('');
+      try {
+        const res = await fetch(API_BASE + '/api/verify-otp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: currentEmail, otp }) });
+        const data = await res.json();
+        document.getElementById('auth-msg').textContent = data.message;
+        if (data.success) {
+          localStorage.setItem('msc_email', currentEmail);
+          await syncUserData();
+          updateAuthUI();
+          closeLogin();
+          if (pendingOrder) {
+            if (!userProfile) showTab('profile');
+            else await placeOrder();
+          }
+        }
+      } catch {
+        document.getElementById('auth-msg').textContent = 'સર્વર સાથે કનેક્ટ થઈ શક્યું નહીં.';
+      }
+    }
+
+    async function syncUserData() {
+      if (!currentEmail) return;
+      try {
+        const res = await fetch(API_BASE + '/api/user-data', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: currentEmail }) });
+        const data = await res.json();
+        if (data.success) {
+          userProfile = data.user && data.user.name ? data.user : null;
+          orders = data.orders || [];
+        }
+      } catch {}
+    }
+
+    function updateAuthUI() {
+      const btn = document.getElementById('top-auth-btn');
+      btn.textContent = currentEmail ? (userProfile?.name?.split(' ')[0] || 'Account') : 'Login';
+      btn.onclick = currentEmail ? () => showTab('profile') : openLogin;
+    }
+
+    function renderProfile() {
+      document.getElementById('acct-email').textContent = currentEmail || 'Not logged in';
+      document.getElementById('logout-btn').classList.toggle('hidden', !currentEmail);
+      document.getElementById('guest-box').classList.toggle('hidden', Boolean(currentEmail));
+      document.getElementById('profile-form').classList.toggle('hidden', !currentEmail);
+      if (userProfile) {
+        document.getElementById('p-name').value = userProfile.name || '';
+        document.getElementById('p-phone').value = userProfile.phone || '';
+        document.getElementById('p-dob').value = userProfile.dob || '';
+        document.getElementById('p-address').value = userProfile.address || '';
+        document.getElementById('p-city').value = userProfile.city || '';
+        document.getElementById('p-state').value = userProfile.state || 'Gujarat';
+      }
+    }
+
+    async function saveProfile(e) {
+      e.preventDefault();
+      const profile = {
+        name: document.getElementById('p-name').value.trim(),
+        phone: document.getElementById('p-phone').value.trim(),
+        dob: document.getElementById('p-dob').value,
+        address: document.getElementById('p-address').value.trim(),
+        city: document.getElementById('p-city').value.trim(),
+        state: document.getElementById('p-state').value.trim()
+      };
+      const res = await fetch(API_BASE + '/api/save-profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: currentEmail, profile }) });
+      const data = await res.json();
+      if (data.success) {
+        userProfile = data.user;
+        updateAuthUI();
+        alert('Address સેવ થઈ ગયું!');
+        if (pendingOrder && cart.length) await placeOrder();
+      }
+    }
+
+    function handleCheckout() {
+      if (!cart.length) return alert('Cart ખાલી છે!');
+      if (!currentEmail) { pendingOrder = true; openLogin(); return; }
+      if (!userProfile) { pendingOrder = true; showTab('profile'); alert('પહેલા તમારું Delivery Address ભરો.'); return; }
+      placeOrder();
+    }
+
+    async function placeOrder() {
+      const items = cart.map(c => {
+        const p = PRODUCTS.find(x => x.id === c.id);
+        return { name: p.name, size: c.size, qty: c.qty, price: p.price, image: p.image || '', sellerEmail: p.sellerEmail || '' };
+      });
+      const total = items.reduce((s, i) => s + i.qty * i.price, 0);
+      const order = {
+        id: 'ORD-' + Math.floor(100000 + Math.random() * 900000),
+        date: new Date().toLocaleString(),
+        email: currentEmail,
+        customer: userProfile,
+        items, total, status: 'Order Confirmed (COD)'
+      };
+      const res = await fetch(API_BASE + '/api/place-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order }) });
+      const data = await res.json();
+      if (data.success) {
+        pendingOrder = false;
+        cart = [];
+        saveCart();
+        orders.unshift(order);
+        openFsOrder(order.id);
+      }
+    }
+
+    function renderOrders() {
+      const box = document.getElementById('orders-list');
+      if (!currentEmail) { box.innerHTML = '<p>ઓર્ડર જોવા લોગીન કરો.</p>'; return; }
+      if (!orders.length) { box.innerHTML = '<p style="color:var(--muted);">હજી કોઈ ઓર્ડર નથી.</p>'; return; }
+      box.innerHTML = orders.map(o => `
+        <div class="order-row" onclick="openFsOrder('${o.id}')">
+          <img src="${o.items?.[0]?.image || ''}" />
+          <div style="flex:1;">
+            <strong>${o.id}</strong> • ₹${o.total}<br>
+            <small style="color:var(--muted);">${o.date} • ${o.status}</small>
+          </div>
+          <span style="color:var(--primary); font-weight:700;">View ➔</span>
+        </div>
+      `).join('');
+    }
+
+    function openFsOrder(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      document.getElementById('fs-o-id').textContent = o.id;
+      document.getElementById('fs-o-content').innerHTML = `
+        <div class="card">
+          <h3>👤 Delivery Address</h3>
+          <p style="margin-top:8px; line-height:1.6;">
+            <strong>${o.customer?.name || ''}</strong> (${o.customer?.phone || ''})<br>
+            ${o.customer?.address || ''}, ${o.customer?.city || ''}, ${o.customer?.state || ''}
+          </p>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:10px;">🛍️ Ordered Items</h3>
+          ${(o.items || []).map(i => `
+            <div class="order-row" style="cursor:default;">
+              <img src="${i.image || ''}" />
+              <div>
+                <strong>${i.name}</strong><br>
+                <small>Size: ${i.size || '-'} | Qty: ${i.qty} × ₹${i.price}</small>
+              </div>
+            </div>
+          `).join('')}
+          <h2 style="text-align:right; color:var(--primary); margin-top:12px;">Total: ₹${o.total}</h2>
+        </div>
+      `;
+      document.getElementById('fs-order').classList.remove('hidden');
+    }
+
+    function logout() {
+      localStorage.removeItem('msc_email');
+      currentEmail = ''; userProfile = null; orders = [];
+      updateAuthUI(); showTab('home');
+    }
+
+    (async function init() {
+      saveCart();
+      await loadProducts();
+      if (currentEmail) await syncUserData();
+      updateAuthUI();
+    })();
+  </script>
+</body>
+</html>
